@@ -1238,11 +1238,20 @@ function openWorkspace(id) {
 // Coming from 2.x (one dashboard per folder): its config.json next to server.js and its data folder
 // carry over into the first dashboard opened in local mode. Copied: the old files stay as they were.
 const V2_FIELDS = ['wallets', 'refreshSeconds', 'points', 'leagueRewards', 'arcusPointsName', 'alerts', 'profile', 'onboardedAt', 'tourDone', 'targets', 'disabled', 'bulkTargets', 'bulkDisabled', 'myCodes'];
+// The Windows app keeps the tracker elsewhere, so it names the 2.x folder you picked in data/v2-source.
+function v2Root() {
+  try {
+    const picked = fs.readFileSync(path.join(DATA_DIR, 'v2-source'), 'utf8').trim();
+    if (picked) return path.resolve(picked);
+  } catch {}
+  return ROOT;
+}
 function v2Files() {
-  const cfg = path.join(ROOT, 'config.json');
+  const root = v2Root();
+  const cfg = path.join(root, 'config.json');
   const mark = path.join(DATA_DIR, 'v2-carried-over');
   if (!OPEN || !fs.existsSync(cfg) || fs.existsSync(mark)) return null;
-  return { cfg, mark, data: path.join(ROOT, 'data') };
+  return { cfg, mark, data: path.join(root, 'data') };
 }
 function carryOverV2(id) {
   const v2 = v2Files();
@@ -1585,6 +1594,8 @@ function shutdown() {
 }
 process.on('SIGTERM', shutdown);
 process.on('SIGINT', shutdown);
+// Run by the Windows app (desktop/main.js): it asks the server to stop this way when you quit.
+if (process.parentPort) process.parentPort.on('message', (e) => e && e.data === 'quit' && shutdown());
 
 server.listen(PORT, HOST, () => {
   console.log('');

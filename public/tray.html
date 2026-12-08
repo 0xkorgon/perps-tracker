@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <title>Perps Tracker · tray</title>
+  <!-- The Windows app's tray window (desktop/). Shows what the dashboard window sends it; useless in a browser. -->
+  <script>
+    (function () {
+      var t = null;
+      try { t = localStorage.getItem('perps.theme'); } catch (e) {}
+      if (t !== 'light' && t !== 'dark') t = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', t);
+    })();
+  </script>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    html, body { height: auto; overflow: hidden; background: var(--panel); }
+    body { margin: 0; color: var(--ink); font-family: var(--font); font-size: 13px; user-select: none; }
+    .tw { display: flex; flex-direction: column; box-shadow: inset 0 0 0 1px var(--line); }
+    .tw-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 13px 16px; border-bottom: 1px solid var(--line-soft); }
+    .tw-brand { display: inline-flex; align-items: center; gap: 8px; }
+    .tw-brand svg { width: 16px; height: 16px; fill: var(--ink); }
+    .tw-brand svg rect:last-child { fill: var(--ex-entropy); }
+    .tw-brand b { font-family: var(--display); font-weight: 800; font-size: 16px; letter-spacing: 0.02em; text-transform: uppercase; }
+    .tw-sync { display: inline-flex; align-items: center; gap: 6px; min-width: 0; font-size: 11.5px; color: var(--ink-2); }
+    .tw-sync span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 170px; }
+    .tw-dot { width: 6px; height: 6px; border-radius: 50%; flex: none; background: var(--ink-4); }
+    .ok .tw-dot { background: var(--up); }
+    .warn .tw-dot { background: var(--gold); }
+    .off .tw-dot { background: var(--down); }
+
+    .tw-drop { padding: 16px 16px 14px; display: grid; gap: 6px; border-bottom: 1px solid var(--line-soft); }
+    .tw-cap { font-size: 12px; color: var(--ink-3); }
+    .tw-big { font-family: var(--mono); font-size: 36px; line-height: 1; letter-spacing: -0.03em; color: var(--gold); font-variant-numeric: tabular-nums; }
+    .tw-big small { font-family: var(--font); font-size: 13px; letter-spacing: 0; color: var(--ink-2); margin-left: 6px; }
+    .tw-sub { font-size: 12px; color: var(--ink-2); }
+    .tw-more { font-size: 12px; color: var(--ink-3); display: flex; justify-content: space-between; gap: 10px; padding-top: 6px; }
+    .tw-more b { color: var(--ink-2); font-weight: 500; font-family: var(--mono); letter-spacing: -0.02em; }
+
+    .tw-open { padding: 12px 16px 4px; display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+    .tw-open b { font-size: 13px; font-weight: 600; }
+    .tw-rows { padding: 0 16px; }
+    .tw-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 38px; border-top: 1px solid var(--line-soft); cursor: pointer; }
+    .tw-row:hover b { text-decoration: underline; text-underline-offset: 3px; }
+    .tw-row > span { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+    .tw-row b { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tw-ex { width: 8px; height: 8px; border-radius: 2px; flex: none; }
+    .tw-ex.bulk { background: var(--ex-bulk); }
+    .tw-ex.arcus { background: var(--ex-arcus); }
+    .tw-ex.entropy { background: var(--ex-entropy); }
+    .tw-side { font-size: 12px; }
+    .tw-side.long { color: var(--up); }
+    .tw-side.short { color: var(--down); }
+    .tw-nums { font-family: var(--mono); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; gap: 14px !important; flex: none; }
+    .tw-liq { color: var(--ink-3); }
+    .tw-liq.warn { color: var(--gold); }
+    .tw-liq.danger { color: var(--down); }
+    .pos { color: var(--up); }
+    .neg { color: var(--down); }
+    .tw-none { padding: 4px 16px 6px; color: var(--ink-3); font-size: 12.5px; }
+    .tw-extra { padding: 6px 16px 0; font-size: 12px; color: var(--ink-3); }
+
+    .tw-alert { margin: 12px 16px 0; padding: 10px 12px; border-radius: 10px; background: var(--panel-2); display: grid; gap: 3px; }
+    .tw-alert-t { display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--ink-2); }
+    .tw-alert.warn .tw-alert-t { color: var(--gold); }
+    .tw-alert.danger .tw-alert-t { color: var(--down); }
+    .tw-alert.warn .tw-dot { background: var(--gold); }
+    .tw-alert.danger .tw-dot { background: var(--down); }
+    .tw-alert p { margin: 0; font-size: 12px; color: var(--ink-2); }
+
+    .tw-setup { padding: 22px 16px; display: grid; gap: 6px; }
+    .tw-setup b { font-size: 15px; }
+    .tw-setup p { margin: 0; color: var(--ink-3); font-size: 12.5px; }
+
+    .tw-foot { margin-top: auto; padding: 14px 16px; display: grid; gap: 8px; }
+    .tw-foot .btn { height: 36px; width: 100%; font-size: 13px; border-radius: 9px; }
+    .tw-foot .btn-primary { height: 40px; font-size: 14px; }
+    .tw-btns { display: flex; gap: 8px; }
+    .tw-btns .btn { flex: 1; }
+    .tw-btns .btn.sq { flex: none; width: 36px; padding: 0; color: var(--ink-2); }
+    .tw-paused { font-size: 11.5px; color: var(--gold); text-align: center; }
+    button:focus-visible, .tw-row:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  </style>
+</head>
+<body>
+  <div class="tw" id="tw" aria-live="polite"></div>
+  <script src="js/tray.js"></script>
+</body>
+</html>

@@ -120,9 +120,17 @@
   // Your dashboard's private key (no sign-up): kept in this browser. Anyone with it can open your
   // dashboard, so it's only ever sent to the tracker's server.
   let memKey = null;
+  // Running inside the Windows app: its bridge (desktop/preload.js), otherwise null.
+  PT.desktop = window.perpsDesktop || null;
+  // Back to the top of the page (the Windows app scrolls the body, a browser the window).
+  PT.toTop = () => {
+    window.scrollTo(0, 0);
+    document.body.scrollTop = 0;
+  };
   PT.key = () => PT.prefs.get('key') || memKey;
   PT.setKey = (k) => {
     memKey = k || null;
+    if (PT.desktop) PT.desktop.saveKey(k || '');
     try {
       if (k) localStorage.setItem('perps.key', k);
       else localStorage.removeItem('perps.key');

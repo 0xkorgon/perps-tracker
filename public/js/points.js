@@ -388,8 +388,13 @@
       <div class="pb">
         <p class="pts-lede">Bulk's website only answers web browsers, so your browser fetches your AURA and hands it to the tracker. Nothing else is read or sent.</p>
         <ol class="steps">
-          <li><span><b>Once:</b> drag this button to your bookmarks bar (press <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>B</kbd> if you don't see the bar):</span><div class="paste-links"><a class="btn btn-primary btn-sm bm-link" href="${esc(bm)}" data-bookmarklet title="Drag me to your bookmarks bar">${PT.icon('star', 'sm')}Send AURA to tracker</a></div></li>
-          <li><span><b>After each Saturday reveal:</b> open <a href="https://app.bulk.trade" target="_blank" rel="noopener noreferrer">app.bulk.trade</a> and click the bookmark. A tab opens here and asks to import.</span></li>
+          ${
+            PT.desktop
+              ? `<li><span><b>Once:</b> copy the bookmark, then in your browser right-click the bookmarks bar (<kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>B</kbd> shows it), choose <b>Add page</b>, name it Send AURA to tracker and paste it as the address:</span><div class="paste-links"><a class="btn btn-primary btn-sm bm-link" href="${esc(bm)}" data-bookmarklet title="Copy the bookmark">${PT.icon('star', 'sm')}Copy the bookmark</a></div></li>
+          <li><span><b>After each Saturday reveal:</b> open <a href="https://app.bulk.trade" target="_blank" rel="noopener noreferrer">app.bulk.trade</a> in your browser and click the bookmark. Let the browser open Perps Tracker, and the app asks to import.</span></li>`
+              : `<li><span><b>Once:</b> drag this button to your bookmarks bar (press <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>B</kbd> if you don't see the bar):</span><div class="paste-links"><a class="btn btn-primary btn-sm bm-link" href="${esc(bm)}" data-bookmarklet title="Drag me to your bookmarks bar">${PT.icon('star', 'sm')}Send AURA to tracker</a></div></li>
+          <li><span><b>After each Saturday reveal:</b> open <a href="https://app.bulk.trade" target="_blank" rel="noopener noreferrer">app.bulk.trade</a> and click the bookmark. A tab opens here and asks to import.</span></li>`
+          }
           <li><span><b>Referrals:</b> click it on Bulk’s <a href="https://app.bulk.trade/referrals" target="_blank" rel="noopener noreferrer">Referrals page</a> while logged in and it also brings the wallets you referred, for your live referral volume and AURA. Dragged the bookmark before 3.6? Drag it again once.</span></li>
         </ol>
         ${msg}
@@ -415,7 +420,7 @@
   // A bookmark that runs on app.bulk.trade (where your browser is let in): it reads your AURA and
   // the last eight weeks' results for your Bulk wallets, then opens the tracker with them.
   function bookmarklet(addresses) {
-    const code = `(async()=>{const A=${JSON.stringify(addresses)},T=${JSON.stringify(location.origin)};if(location.hostname!=='app.bulk.trade'){alert('Open app.bulk.trade first, then click this bookmark again.');location.href='https://app.bulk.trade';return}const B='/api/aura/v1/aura',L=Math.floor((Date.now()-Date.UTC(2026,8,26,13))/6048e5)+3,g=u=>fetch(B+u,{credentials:'include'}).then(r=>r.ok?r.json():null).catch(()=>null),o=[],S=/^[1-9A-HJ-NP-Za-km-z]{32,44}$/,R=new Map(),own=new Set(A),add=(w,v)=>{if(typeof w==='string'&&S.test(w)&&!own.has(w)&&!R.has(w))R.set(w,{wallet:w,volume:Number(v)||0})},scan=()=>{for(const el of document.querySelectorAll('body *')){const k=Object.keys(el).find(x=>x.startsWith('__reactFiber$'));if(!k)continue;let f=el[k];for(let d=0;f&&d<4;d++,f=f.return){const p=f.memoizedProps;if(!p||typeof p!=='object')continue;if(p.trader)add(p.trader,p.totalVolume);if(p.row&&p.row.trader)add(p.row.trader,p.row.totalVolume);for(const v of Object.values(p))if(Array.isArray(v))for(const x of v)if(x&&typeof x==='object'&&typeof x.trader==='string')add(x.trader,x.totalVolume)}}};if(location.pathname.startsWith('/referrals')){for(let i=0;i<8&&!R.size;i++){scan();if(!R.size)await new Promise(r=>setTimeout(r,500))}}for(const a of A){const w=await g('/wallet/'+a);if(w)o.push(w);for(let n=Math.max(1,L-7);n<=L;n++){const k=await g('/mainnet/weekly/'+n+'/wallet/'+a);if(k&&k.week_index!=null)o.push(k)}}if(R.size)o.push({kind:'perps-referees',list:[...R.values()]});if(!o.length){alert('Bulk did not send your AURA. Reload app.bulk.trade and try again.');return}if(!window.open(T+'/#bulk-import='+encodeURIComponent(JSON.stringify(o)),'_blank'))alert('Allow pop-ups for app.bulk.trade, then click the bookmark again.')})()`;
+    const code = `(async()=>{const A=${JSON.stringify(addresses)},T=${JSON.stringify(PT.desktop ? 'perps-tracker://open' : location.origin)};if(location.hostname!=='app.bulk.trade'){alert('Open app.bulk.trade first, then click this bookmark again.');location.href='https://app.bulk.trade';return}const B='/api/aura/v1/aura',L=Math.floor((Date.now()-Date.UTC(2026,8,26,13))/6048e5)+3,g=u=>fetch(B+u,{credentials:'include'}).then(r=>r.ok?r.json():null).catch(()=>null),o=[],S=/^[1-9A-HJ-NP-Za-km-z]{32,44}$/,R=new Map(),own=new Set(A),add=(w,v)=>{if(typeof w==='string'&&S.test(w)&&!own.has(w)&&!R.has(w))R.set(w,{wallet:w,volume:Number(v)||0})},scan=()=>{for(const el of document.querySelectorAll('body *')){const k=Object.keys(el).find(x=>x.startsWith('__reactFiber$'));if(!k)continue;let f=el[k];for(let d=0;f&&d<4;d++,f=f.return){const p=f.memoizedProps;if(!p||typeof p!=='object')continue;if(p.trader)add(p.trader,p.totalVolume);if(p.row&&p.row.trader)add(p.row.trader,p.row.totalVolume);for(const v of Object.values(p))if(Array.isArray(v))for(const x of v)if(x&&typeof x==='object'&&typeof x.trader==='string')add(x.trader,x.totalVolume)}}};if(location.pathname.startsWith('/referrals')){for(let i=0;i<8&&!R.size;i++){scan();if(!R.size)await new Promise(r=>setTimeout(r,500))}}for(const a of A){const w=await g('/wallet/'+a);if(w)o.push(w);for(let n=Math.max(1,L-7);n<=L;n++){const k=await g('/mainnet/weekly/'+n+'/wallet/'+a);if(k&&k.week_index!=null)o.push(k)}}if(R.size)o.push({kind:'perps-referees',list:[...R.values()]});if(!o.length){alert('Bulk did not send your AURA. Reload app.bulk.trade and try again.');return}${PT.desktop ? "location.href=T+'/?bulk-import='+encodeURIComponent(JSON.stringify(o))" : "if(!window.open(T+'/#bulk-import='+encodeURIComponent(JSON.stringify(o)),'_blank'))alert('Allow pop-ups for app.bulk.trade, then click the bookmark again.')"}})()`;
     return `javascript:${encodeURIComponent(code)}`;
   }
 
@@ -634,8 +639,19 @@
   // ---------- events ----------
   function wire(main) {
     $$('[data-bookmarklet]', main).forEach((el) => {
-      el.onclick = (ev) => {
+      el.onclick = async (ev) => {
         ev.preventDefault();
+        if (PT.desktop) {
+          // No bookmarks bar in the app: copy it for the browser instead.
+          let ok = true;
+          try {
+            await navigator.clipboard.writeText(el.getAttribute('href'));
+          } catch {
+            ok = false;
+          }
+          el.innerHTML = ok ? `${PT.icon('check', 'sm')}Copied. Paste it as a bookmark’s address` : `${PT.icon('alert', 'sm')}Couldn’t copy. Right-click it and copy the link`;
+          return;
+        }
         el.classList.add('nudge');
         el.title = 'Drag this button to your bookmarks bar, then click it on app.bulk.trade';
         el.innerHTML = `${PT.icon('star', 'sm')}Drag me to your bookmarks bar`;

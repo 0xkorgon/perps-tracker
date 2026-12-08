@@ -250,7 +250,7 @@
     PT.onboarding.active = true;
     $('#onboarding').hidden = false;
     $$('[data-view-panel]').forEach((x) => (x.hidden = true));
-    window.scrollTo(0, 0);
+    PT.toTop();
     render();
   }
 

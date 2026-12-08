@@ -51,6 +51,7 @@
       PT.state = null;
       offline = false;
       renderShell();
+      if (PT.onState) PT.onState(null);
       return;
     }
     try {
@@ -65,6 +66,7 @@
     else if (!offline && currentView() === 'live' && PT.activeExchanges().length) PT.live.load(false); // fresh prices between syncs
     if (!offline && PT.pulse) PT.pulse.update();
     if (!offline && PT.alerts) PT.alerts.update(PT.state);
+    if (PT.onState) PT.onState(offline ? null : PT.state);
     clearTimeout(pollTimer);
     const busy = PT.state && (PT.state.sync.running || (PT.state.pointsSync && PT.state.pointsSync.running) || Object.values(PT.state.sync.wallets || {}).some((w) => w.state === 'syncing'));
     pollTimer = setTimeout(refresh, offline ? 5000 : busy ? 2000 : 10000);
@@ -569,7 +571,7 @@
     }
     renderShell();
     renderView(false, true);
-    window.scrollTo(0, 0);
+    PT.toTop();
   });
   let resizeTimer = null;
   window.addEventListener('resize', () => {
@@ -645,6 +647,7 @@
     });
   }
 
+  PT.importFromHash = bulkImportFromHash;
   (async () => {
     bulkImportFromHash();
     await refresh();

@@ -109,7 +109,8 @@
     }
     if (!fresh.length) return;
     for (const a of fresh.slice(-3)) card(a);
-    if (al.settings && al.settings.desktop && document.visibilityState !== 'visible') for (const a of fresh.slice(-3)) notify(a);
+    const away = PT.desktop ? !document.hasFocus() : document.visibilityState !== 'visible';
+    if (al.settings && al.settings.desktop && away) for (const a of fresh.slice(-3)) notify(a);
     const loudest = fresh.some((a) => a.level === 'danger' && !a.quiet) ? 'danger' : fresh.some((a) => a.level === 'warn' && !a.quiet) ? 'warn' : null;
     if (loudest && al.settings && al.settings.sound && document.visibilityState === 'visible' && canPlay()) play(loudest);
   }
@@ -117,6 +118,7 @@
   // ---------- browser notifications (while the dashboard is open in another tab) ----------
   const canNotify = () => 'Notification' in window;
   function notify(a) {
+    if (PT.desktop) return PT.desktop.notify({ title: a.title, body: a.body || '', level: a.level, id: a.id || String(a.at) });
     if (!canNotify() || Notification.permission !== 'granted') return;
     try {
       const n = new Notification(a.title, { body: a.body || '', tag: a.id || String(a.at), requireInteraction: a.level === 'danger' });
@@ -143,7 +145,7 @@
   function settingsPanel(state) {
     const s = (state && state.alerts && state.alerts.settings) || {};
     const recent = (state && state.alerts && state.alerts.recent) || [];
-    const perm = canNotify() ? Notification.permission : 'unsupported';
+    const perm = PT.desktop ? 'granted' : canNotify() ? Notification.permission : 'unsupported';
     const toggle = (k, title, hint) => `<label class="al-opt"><input type="checkbox" class="toggle" data-al="${k}"${s[k] ? ' checked' : ''}><span><b>${esc(title)}</b><span>${esc(hint)}</span></span></label>`;
     return `
       <div class="wsec">
@@ -157,11 +159,11 @@
       </div>
       <div class="wsec">
         <div class="wsec-head"><i data-icon="zap"></i><h3>How</h3></div>
-        ${toggle('desktop', 'Browser notifications', 'While the dashboard is open in a background tab. Danger notifications stay until dismissed.')}
-        ${toggle('sound', 'Sounds', 'An alarm for danger, a chime for warnings, while the dashboard is open.')}
+        ${PT.desktop ? toggle('desktop', 'Windows notifications', 'While the app is in the tray or behind other windows. Danger notifications stay until dismissed. Pause them for an hour from the tray icon.') : toggle('desktop', 'Browser notifications', 'While the dashboard is open in a background tab. Danger notifications stay until dismissed.')}
+        ${toggle('sound', 'Sounds', PT.desktop ? 'An alarm for danger, a chime for warnings, while the window is open.' : 'An alarm for danger, a chime for warnings, while the dashboard is open.')}
         ${s.desktop && perm === 'denied' ? `<div class="alert flat">${PT.icon('alert')}<span>This browser is blocking notifications from the tracker. Allow them in the site settings (the icon left of the address), or rely on the cards and sounds.</span></div>` : ''}
         ${s.desktop && perm === 'unsupported' ? `<div class="alert flat">${PT.icon('alert')}<span>This browser can't show notifications. Alerts still appear here with a sound.</span></div>` : ''}
-        <p class="wsec-hint">Alerts are checked while your dashboard is open somewhere. With every tab closed, nothing is checked.</p>
+        <p class="wsec-hint">${PT.desktop ? 'Alerts are checked while the app runs, in the tray too. Quit it from the tray icon and nothing is checked.' : 'Alerts are checked while your dashboard is open somewhere. With every tab closed, nothing is checked.'}</p>
         <div class="al-tests">
           <span>Hear them:</span>
           <button type="button" class="btn btn-sm" data-al-play="warn">${PT.icon('zap', 'sm')}Warning sound</button>
@@ -198,7 +200,7 @@
     const dt = $('[data-al="desktop"]', root);
     if (dt)
       dt.addEventListener('change', async () => {
-        if (!dt.checked) return;
+        if (!dt.checked || PT.desktop) return;
         const p = await askPermission();
         const msg = $('[data-al-msg]', root);
         if (msg && p === 'denied') msg.textContent = 'Notifications are blocked for this site in your browser settings.';
@@ -209,7 +211,7 @@
         b.disabled = true;
         msg.textContent = 'Sending…';
         try {
-          if ($('[data-al="desktop"]', root) && $('[data-al="desktop"]', root).checked) await askPermission();
+          if (!PT.desktop && $('[data-al="desktop"]', root) && $('[data-al="desktop"]', root).checked) await askPermission();
           await PT.post('/api/alerts/test', { level: 'danger' });
           msg.textContent = 'Sent. It shows up here in a few seconds, with the alarm if sounds are on.';
           setTimeout(() => PT.refresh && PT.refresh(), 800);

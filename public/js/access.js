@@ -96,6 +96,7 @@
         input.hidden = true;
         $('#join-form button', host).innerHTML = `${PT.icon('check', 'sm')}Open my dashboard`;
         $('.join-foot', host).innerHTML = `Made by <a href="${esc(dev.x)}" target="_blank" rel="noopener noreferrer">${esc(dev.handle)}</a>. Follow on X for updates.`;
+        if (PT.desktop) desktopSetup(host);
       })
       .catch(() => {});
     $('#join-form').addEventListener('submit', async (ev) => {
@@ -110,6 +111,7 @@
       try {
         const r = await PT.post('/api/join', { invite: code });
         if (!r.key) throw new Error('The server didn’t send a dashboard key.');
+        if (PT.desktop && $('#join-login')) await PT.desktop.setLoginItem($('#join-login').checked);
         PT.setKey(r.key);
         PT.prefs.set('link.saved', '');
         location.replace(`${location.pathname}#overview`);
@@ -131,6 +133,36 @@
       location.reload();
     });
     setTimeout(() => $('#join-code') && $('#join-code').focus(), 50);
+  }
+
+  // First start of the Windows app: start with Windows, and bring a 2.x folder over.
+  function desktopSetup(host) {
+    const form = $('#join-form', host);
+    if (!form || $('.join-desk', host)) return;
+    const box = document.createElement('div');
+    box.className = 'join-desk';
+    box.innerHTML = `
+      <label class="join-check"><input type="checkbox" id="join-login" class="toggle" checked><span><b>Start with Windows</b><span>In the tray, so syncs and alerts keep going. Change it any time from the tray icon.</span></span></label>
+      <div class="join-v2">
+        <button type="button" class="btn btn-sm" id="join-v2">${PT.icon('download', 'sm')}Bring over a 2.x folder</button>
+        <span id="join-v2-msg">Used Perps Tracker 2.x? Pick its folder and your wallets, settings and history come along. The folder stays as it is.</span>
+      </div>`;
+    form.after(box);
+    $('#join-v2', box).addEventListener('click', async () => {
+      const msg = $('#join-v2-msg', box);
+      try {
+        const r = await PT.desktop.pickV2();
+        if (!r) return;
+        if (r.error) {
+          msg.textContent = r.error;
+          return;
+        }
+        msg.innerHTML = `${PT.icon('check', 'sm')}<span>Comes along: <b>${esc(r.folder)}</b>${r.wallets ? `, ${esc(r.wallets)} wallet histor${r.wallets === 1 ? 'y' : 'ies'}` : ''}. Open your dashboard to finish.</span>`;
+        msg.classList.add('ok');
+      } catch (e) {
+        msg.textContent = e.message;
+      }
+    });
   }
 
   // The server doesn't know this browser's key (it was mistyped, or the dashboard was removed).

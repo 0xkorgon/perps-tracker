@@ -1,0 +1,3 @@
+#!/bin/sh
+# Not Wine: see ../../extract-uninstaller.js.
+exec node "$(dirname "$0")/../../extract-uninstaller.js" "$@"

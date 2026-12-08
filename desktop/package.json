@@ -1,0 +1,110 @@
+{
+  "name": "perps-tracker-desktop",
+  "productName": "Perps Tracker",
+  "version": "3.7.0",
+  "description": "Perps Tracker for Windows: your Bulk, Arcus and Entropy dashboard in its own window, syncing and alerting from the tray",
+  "main": "main.js",
+  "author": "0xkorgon",
+  "license": "MIT",
+  "homepage": "https://github.com/0xkorgon/perps-tracker",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dist": "node build/dist.js",
+    "dist:dir": "node build/dist.js --dir"
+  },
+  "devDependencies": {
+    "electron": "45.6.1",
+    "electron-builder": "26.18.0",
+    "resedit": "3.1.1"
+  },
+  "build": {
+    "appId": "com.korgonxx.perpstracker",
+    "productName": "Perps Tracker",
+    "copyright": "MIT \u00b7 0xkorgon",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "tray-preload.js",
+      "loading.html",
+      "assets/**",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "../server.js",
+        "to": "tracker/server.js"
+      },
+      {
+        "from": "../package.json",
+        "to": "tracker/package.json"
+      },
+      {
+        "from": "../LICENSE",
+        "to": "tracker/LICENSE"
+      },
+      {
+        "from": "../src",
+        "to": "tracker/src"
+      },
+      {
+        "from": "../public",
+        "to": "tracker/public"
+      },
+      {
+        "from": "../private/aura-model.js",
+        "to": "tracker/private/aura-model.js"
+      }
+    ],
+    "protocols": [
+      {
+        "name": "Perps Tracker",
+        "schemes": [
+          "perps-tracker"
+        ]
+      }
+    ],
+    "afterPack": "./build/after-pack.js",
+    "win": {
+      "icon": "build/icon.ico",
+      "signAndEditExecutable": false,
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Perps Tracker",
+      "runAfterFinish": true,
+      "deleteAppDataOnUninstall": false,
+      "artifactName": "Perps-Tracker-Setup-${version}.exe"
+    },
+    "portable": {
+      "artifactName": "Perps-Tracker-${version}-portable.exe"
+    },
+    "publish": null
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/0xkorgon/perps-tracker.git"
+  }
+}

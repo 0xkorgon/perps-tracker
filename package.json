@@ -1,6 +1,6 @@
 {
   "name": "perps-tracker",
-  "version": "3.6.0",
+  "version": "3.7.0",
   "private": true,
   "description": "Your perps dashboard for Bulk, Arcus and Entropy: volume, open interest, hedges, fees, liquidation alerts, Bulk AURA and Arcus points with estimates",
   "main": "server.js",

@@ -1,0 +1,95 @@
+/* Perps Tracker: inside the Windows app only (index.html adds .desktop to <html> there).
+   A 40px title bar on top (Windows draws its own minimise, maximise and close at the right),
+   the pages down a 216px column on the left, the page scrolling between the title bar and the
+   status bar. In a browser none of this applies. */
+
+html.desktop { --tb: 40px; --side: 216px; --chrome: #050608; --wc: 138px; background: var(--ground); }
+html.desktop[data-theme="light"] { --chrome: #e1e0dd; }
+
+/* The page scrolls inside the body, so the scroll bar starts under the title bar. */
+html.desktop, html.desktop body { overflow: hidden; }
+html.desktop body { position: fixed; top: var(--tb); left: 0; right: 0; bottom: 32px; overflow-y: auto; overflow-x: hidden; padding-bottom: 0; }
+
+/* ---------- title bar ---------- */
+html.desktop .nav {
+  position: fixed; top: 0; left: 0; right: 0; height: var(--tb); gap: 12px;
+  padding: 0 calc(var(--wc) + 8px) 0 14px;
+  padding-right: calc(100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, calc(100vw - var(--wc))) + 8px);
+  background: var(--chrome); -webkit-backdrop-filter: none; backdrop-filter: none;
+  border-bottom: 1px solid var(--line-soft);
+  -webkit-app-region: drag; app-region: drag; user-select: none;
+}
+html.desktop .nav a, html.desktop .nav button, html.desktop .nav .sync { -webkit-app-region: no-drag; app-region: no-drag; }
+html.desktop .logo { gap: 9px; }
+html.desktop .logo svg { width: 18px; height: 18px; }
+html.desktop .logo svg rect:last-child { fill: var(--ex-entropy); }
+html.desktop .logo b { font-size: 18px; letter-spacing: 0.02em; }
+html.desktop .logo b::after { content: " Tracker"; }
+html.desktop .logo::after { content: "Bulk · Arcus · Entropy"; font-size: 12px; color: var(--ink-3); margin-left: 3px; white-space: nowrap; }
+
+/* Sync status in the middle of the bar, as plain text. */
+html.desktop .nav .sync { position: absolute; left: 50%; transform: translateX(-50%); max-width: 34vw; height: 28px; background: transparent; border: 0; padding: 0 8px; font-size: 12px; color: var(--ink-2); }
+html.desktop .nav .sync.ok { color: var(--ink-2); }
+html.desktop .nav .sync.ok .dot { color: var(--up); box-shadow: none; }
+html.desktop .nav .sync.warn { color: var(--gold); }
+html.desktop .nav .sync.off { color: var(--down); }
+
+html.desktop .nav-right { gap: 2px; }
+html.desktop .nav-right .icon-btn { width: 32px; height: 32px; border-color: transparent; background: transparent; }
+html.desktop .nav-right .icon-btn:hover { background: var(--panel-2); }
+html.desktop .x-btn { height: 32px; width: 32px; padding: 0; }
+html.desktop .x-btn .lbl { display: none; }
+html.desktop #btn-wallets { height: 28px; margin-left: 6px; padding: 0 11px; font-size: 12.5px; }
+
+/* ---------- pages column ---------- */
+html.desktop .dock {
+  position: fixed; top: var(--tb); left: 0; bottom: 0; width: var(--side); z-index: 39;
+  display: flex; flex-direction: column; align-items: stretch; gap: 2px;
+  padding: 16px 10px 12px; border: 0; border-right: 1px solid var(--line-soft); border-radius: 0;
+  background: var(--chrome); overflow-y: auto; -webkit-app-region: no-drag; app-region: no-drag;
+}
+html.desktop .dock a { height: 36px; flex: none; gap: 11px; padding: 0 12px; border-radius: 8px; font-size: 13.5px; color: var(--ink-2); }
+html.desktop .dock a:hover { color: var(--ink); background: var(--panel-2); }
+html.desktop .dock a[aria-current="page"] { color: var(--ink); background: var(--panel-3); }
+html.desktop .dock a.is-new::after { top: 50%; right: 12px; margin-top: -3.5px; }
+html.desktop .dock-foot { margin-top: auto; padding: 12px 12px 2px; border-top: 1px solid var(--line-soft); display: grid; gap: 8px; font-size: 12px; color: var(--ink-3); }
+html.desktop .dock-foot button { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; color: var(--ink-2); font-size: 12.5px; }
+html.desktop .dock-foot button:hover { color: var(--ink); }
+html.desktop .dock-foot button:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; border-radius: 4px; }
+html.desktop .dock-foot .ico { width: 14px; height: 14px; }
+
+/* ---------- page and status bar ---------- */
+html.desktop .wrap { max-width: none; margin: 0; padding: 0 max(28px, calc((100vw - 1480px) / 2)) 28px; }
+html.desktop body:not(.no-key):not(.is-admin) .wrap { margin-left: var(--side); padding: 2px max(28px, calc((100vw - var(--side) - 1480px) / 2)) 28px; }
+html.desktop .ticker { left: var(--side); padding: 0 16px; background: var(--chrome); }
+html.desktop body.no-key .ticker, html.desktop body.is-admin .ticker { left: 0; }
+html.desktop .al-stack { top: calc(var(--tb) + 14px); }
+html.desktop .whatsnew { left: calc(var(--side) + 16px); max-height: calc(100vh - var(--tb) - 100px); }
+
+/* Windows only drags the title bar where nothing else sits on top of it. */
+html.desktop dialog, html.desktop .tour-card, html.desktop .whatsnew, html.desktop .import-offer, html.desktop .al-stack, html.desktop .tooltip { -webkit-app-region: no-drag; app-region: no-drag; }
+html.desktop .dialog { max-height: calc(100vh - var(--tb) - 32px); margin-top: calc(var(--tb) + 16px); }
+html.desktop .dialog form { max-height: calc(100vh - var(--tb) - 34px); }
+
+/* Thin scroll bars, like Windows 11's own. */
+html.desktop ::-webkit-scrollbar { width: 12px; height: 12px; }
+html.desktop ::-webkit-scrollbar-track { background: transparent; }
+html.desktop ::-webkit-scrollbar-thumb { background: var(--line); border: 3px solid transparent; background-clip: padding-box; border-radius: 12px; }
+html.desktop ::-webkit-scrollbar-thumb:hover { background-color: var(--ink-4); }
+html.desktop ::-webkit-scrollbar-corner { background: transparent; }
+
+/* ---------- first start ---------- */
+.join-desk { display: grid; gap: 14px; width: 100%; padding-top: 16px; border-top: 1px solid var(--line-soft); }
+.join-check { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: start; cursor: pointer; }
+.join-check .toggle { margin-top: 2px; }
+.join-check > span { display: grid; gap: 2px; }
+.join-check b { font-size: 13.5px; font-weight: 600; }
+.join-check > span > span { font-size: 12.5px; color: var(--ink-3); }
+.join-v2 { display: flex; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+.join-v2 > span { flex: 1 1 260px; font-size: 12.5px; color: var(--ink-3); padding-top: 5px; }
+.join-v2 > span.ok { display: flex; gap: 6px; color: var(--ink-2); }
+.join-v2 > span.ok .ico { color: var(--up); margin-top: 1px; }
+
+@media (forced-colors: active) {
+  html.desktop .nav, html.desktop .dock, html.desktop .ticker { border-color: CanvasText; }
+}

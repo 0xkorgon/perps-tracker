@@ -127,6 +127,7 @@
     document.removeEventListener('keydown', onKey, true);
     window.removeEventListener('resize', onResize);
     window.removeEventListener('scroll', onResize);
+    document.body.removeEventListener('scroll', onResize);
     if (prevHash && prevHash !== location.hash) location.hash = prevHash;
     PT.post('/api/profile', { tourDone: true }).catch(() => {});
     if (PT.state) PT.state.config.tourDone = true;
@@ -157,6 +158,7 @@
     document.addEventListener('keydown', onKey, true);
     window.addEventListener('resize', onResize);
     window.addEventListener('scroll', onResize, { passive: true });
+    document.body.addEventListener('scroll', onResize, { passive: true }); // the Windows app scrolls the body
     show(1);
   }
 
